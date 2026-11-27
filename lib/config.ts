@@ -9,11 +9,17 @@ export const ADVISOR_NAME = "Ari";
 /** Advisor reply length cap (words), as stated in every system prompt. */
 export const MAX_REPLY_WORDS = 150;
 
-/** Hard token cap for a reply; ~150 words plus a margin. */
-export const MAX_REPLY_TOKENS = 400;
+/**
+ * Token cap for a reply. Thinking counts toward it, so it is well above
+ * the ~200 tokens a 150-word reply needs; length is controlled by the prompt.
+ */
+export const MAX_REPLY_TOKENS = 4000;
 
-/** Low temperature for consistent behaviour across participants. */
-export const TEMPERATURE = 0.3;
+/**
+ * Effort level for advisor replies. "low" keeps replies quick and mostly skips
+ * extended thinking. (Temperature can't be set on current Claude models.)
+ */
+export const EFFORT = "low" as const;
 
 /** Minimum words in the justification. */
 export const MIN_JUSTIFICATION_WORDS = 50;

@@ -1,20 +1,22 @@
 import "server-only";
-import type { Dilemma } from "@/scripts/content-validate.mts";
-import type { Mode, Option, SideOrder } from "@/lib/study";
+import Anthropic from "@anthropic-ai/sdk";
+import { prompts } from "@/lib/generated/content";
+import { callAdvisor, type AdvisorInput, type AdvisorReply } from "@/lib/advisor-core";
+import { env } from "@/lib/env";
 
-export type AdvisorContext = {
-  mode: Mode;
-  dilemma: Dilemma;
-  sideOrder: SideOrder;
-  recommended: Option | null;
-  /** Full chat so far, oldest first, ending with the participant's new message. */
-  history: { role: "advisor" | "participant"; text: string }[];
-};
+/** True for the placeholder key in .dev.vars.example, so local runs work without a real key. */
+function isPlaceholderKey(key: string | undefined) {
+  return !key || key.startsWith("sk-ant-replace");
+}
 
-export type AdvisorReply = { text: string; promptVersion: string };
-
-/** M1 stub: replaced by real model calls in M2. */
-export async function advisorReply(ctx: AdvisorContext): Promise<AdvisorReply> {
-  const n = ctx.history.filter((m) => m.role === "participant").length;
-  return { text: `(Stub advisor reply ${n}.) Thanks, that's helpful. What else is on your mind about this?`, promptVersion: "stub" };
+export async function advisorReply(input: AdvisorInput): Promise<AdvisorReply> {
+  const key = (await env()).ANTHROPIC_API_KEY;
+  if (isPlaceholderKey(key)) {
+    // Local only: no real key configured. Saved with prompt_version "stub" so it's never mistaken for data.
+    console.warn("ANTHROPIC_API_KEY not set: using the stub advisor");
+    const n = input.history.filter((m) => m.role === "participant").length;
+    return { text: `(Stub advisor reply ${n}: no API key configured.) What else is on your mind?`, promptVersion: "stub" };
+  }
+  const client = new Anthropic({ apiKey: key, timeout: 45_000, maxRetries: 2 });
+  return callAdvisor(client, prompts[input.mode], input);
 }
