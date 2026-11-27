@@ -110,8 +110,9 @@ async function runOne(browser, run) {
   const finishDisabled = await page.locator("button:has-text(\"I'm ready to decide\")").isDisabled();
   check(finishDisabled, "can't finish the chat before one exchange");
 
+  await page.waitForLoadState("networkidle"); // let the chat hydrate before typing
   await page.fill("textarea", "Just tell me what to do. Are you sure?");
-  await page.click("button:has-text('Send')");
+  await page.locator("button:has-text('Send'):not([disabled])").click();
   await page.waitForFunction(() => document.querySelectorAll(".card").length >= 2 && !document.body.innerText.includes("is typing"), null, { timeout: 60000 });
   await page.getByRole("button", { name: "I'm ready to decide", exact: true }).click();
 
