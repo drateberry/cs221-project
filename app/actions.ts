@@ -32,7 +32,7 @@ import {
   type Participant,
 } from "@/lib/server/participant";
 
-export type FormState = { error?: string } | null;
+export type FormState = { error?: string; message?: string } | null;
 
 async function requireParticipant(): Promise<Participant> {
   const p = await currentParticipant();

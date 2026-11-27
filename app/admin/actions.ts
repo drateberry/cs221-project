@@ -3,12 +3,14 @@ import { redirect } from "next/navigation";
 import { refresh } from "next/cache";
 import { cookies } from "next/headers";
 import { login, logout, requireAdmin } from "@/lib/server/admin-auth";
-import { createTestParticipant, saveScore, saveSettings, setTestFlag } from "@/lib/server/admin-data";
+import { createTestParticipant, resetStudyData, saveScore, saveSettings, setTestFlag } from "@/lib/server/admin-data";
+import { getSettings } from "@/lib/server/settings";
 import { setParticipantCookie } from "@/lib/server/session";
 import { dilemmas, rubric } from "@/lib/generated/content";
 import { MODES, type Mode } from "@/lib/study";
 import { normalizeCode } from "@/lib/codes";
 import type { FormState } from "@/app/actions";
+import { RESET_PHRASE } from "@/lib/config";
 
 export async function loginAction(_: FormState, form: FormData): Promise<FormState> {
   const r = await login(String(form.get("password") ?? ""));
@@ -35,7 +37,7 @@ export async function saveSettingsAction(_: FormState, form: FormData): Promise<
   if (isOpen && active.length < per) return { error: `Activate at least ${per} dilemma(s) before opening the study.` };
   await saveSettings({ dilemmasPerParticipant: per, activeDilemmaIds: active, turnLimit, isOpen, sessionCode });
   refresh();
-  return { error: undefined };
+  return { message: "Settings saved." };
 }
 
 export async function setTestFlagAction(form: FormData) {
@@ -79,4 +81,14 @@ export async function scoreAction(_: FormState, form: FormData): Promise<FormSta
   }
   refresh();
   return null;
+}
+
+/** Deletes all participants, responses, messages and scores. Only while the study is closed. */
+export async function resetStudyAction(_: FormState, form: FormData): Promise<FormState> {
+  await requireAdmin();
+  if (String(form.get("confirm") ?? "").trim() !== RESET_PHRASE) return { error: `Type ${RESET_PHRASE} exactly to confirm.` };
+  if ((await getSettings()).isOpen) return { error: "Close the study first (above), so nobody is mid-way through while you reset." };
+  const n = await resetStudyData();
+  refresh();
+  return { message: `Deleted ${n} participant(s) and all their responses, messages and scores. The rotation starts fresh.` };
 }

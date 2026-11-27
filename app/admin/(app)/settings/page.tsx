@@ -3,7 +3,8 @@ import { requireAdmin } from "@/lib/server/admin-auth";
 import { getSettings } from "@/lib/server/settings";
 import { dilemmas } from "@/lib/generated/content";
 import { ActionForm } from "@/components/ActionForm";
-import { saveSettingsAction } from "@/app/admin/actions";
+import { resetStudyAction, saveSettingsAction } from "@/app/admin/actions";
+import { RESET_PHRASE } from "@/lib/config";
 
 export default async function SettingsPage() {
   await connection();
@@ -40,6 +41,20 @@ export default async function SettingsPage() {
         </fieldset>
         <p className="text-sm text-gray-600">Changes apply to people who join after saving. Existing participants keep the dilemmas they were given.</p>
       </ActionForm>
+
+      <section className="mt-12 rounded-lg border border-red-300 p-4">
+        <h2 className="font-semibold text-red-800">Reset study data</h2>
+        <p className="mt-2 text-sm">
+          Permanently deletes <strong>every participant</strong> (real and test) with all their answers, chat messages and rubric scores, and starts the mode rotation fresh.
+          Settings and content are kept. This can&apos;t be undone, so download the <a download className="underline" href="/admin/export/participants">participants</a>, <a download className="underline" href="/admin/export/transcripts">transcripts</a> and <a download className="underline" href="/admin/export/scores">scores</a> exports first if you want a copy.
+          The study must be closed.
+        </p>
+        <ActionForm action={resetStudyAction} submitLabel="Delete all study data" danger className="mt-4">
+          <label className="block text-sm">Type <code className="font-mono">{RESET_PHRASE}</code> to confirm
+            <input name="confirm" className="input mt-1 font-mono" autoComplete="off" required />
+          </label>
+        </ActionForm>
+      </section>
     </div>
   );
 }

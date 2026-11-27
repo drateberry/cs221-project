@@ -230,3 +230,21 @@ export async function socraticAdvisorMessages() {
 export function dilemmaTitle(id: string) {
   return dilemmas[id]?.title ?? id;
 }
+
+// ---------------------------------------------------------------------------
+// Reset: wipes every participant and everything attached to them, and restarts
+// the rotation. Settings (and content) are kept. Irreversible.
+// ---------------------------------------------------------------------------
+
+export async function resetStudyData() {
+  const d = await db();
+  const before = await d.prepare("SELECT COUNT(*) AS n FROM participants").first<{ n: number }>();
+  await d.batch([
+    d.prepare("DELETE FROM scores"),
+    d.prepare("DELETE FROM messages"),
+    d.prepare("DELETE FROM responses"),
+    d.prepare("DELETE FROM participants"),
+    d.prepare("UPDATE rotation SET cycle = '[]', position = 0, version = version + 1 WHERE id = 1"),
+  ]);
+  return before?.n ?? 0;
+}

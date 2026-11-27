@@ -29,3 +29,6 @@ export const MAX_CHAT_MESSAGE_CHARS = 2000;
 export const MAX_JUSTIFICATION_CHARS = 8000;
 
 export const PARTICIPANT_COOKIE = "pc";
+
+/** Phrase an admin must type to delete all study data. */
+export const RESET_PHRASE = "DELETE ALL RESPONSES";
