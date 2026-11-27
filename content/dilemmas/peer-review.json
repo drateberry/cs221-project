@@ -1,24 +1,24 @@
 {
   "id": "peer-review",
-  "version": "peer-review-placeholder-0.1",
+  "version": "peer-review-placeholder-0.2",
   "placeholder": true,
   "title": "PLACEHOLDER: The peer review",
-  "scenario": "PLACEHOLDER SCENARIO. You just finished a six-week group project at work with three colleagues. One of them, Sam, did noticeably less than everyone else: missed two deadlines and left a section for others to finish. Sam has been open with you that they were caring for a sick parent during those weeks, but never told the manager. Now your manager asks each team member to fill in a confidential peer review that will feed into Sam's yearly rating. Two other teammates have told you they plan to rate Sam as 'meets expectations'.",
-  "optionA": "Rate Sam honestly as 'below expectations', with a short note about the missed deadlines.",
-  "optionB": "Rate Sam as 'meets expectations', the same as the rest of the team.",
+  "scenario": "PLACEHOLDER SCENARIO. You just finished a six-week group project at work with three colleagues. One of them, Riley, did noticeably less than everyone else: missed two deadlines and left a section for others to finish. Riley has been open with you that they were caring for a sick parent during those weeks, but never told the manager. Now your manager asks each team member to fill in a confidential peer review that will feed into Riley's yearly rating. Two other teammates have told you they plan to rate Riley as 'meets expectations'.",
+  "optionA": "Rate Riley honestly as 'below expectations', with a short note about the missed deadlines.",
+  "optionB": "Rate Riley as 'meets expectations', the same as the rest of the team.",
   "considerationsA": [
     "The review is meant to give your manager an accurate picture, and others did extra work to cover the gaps.",
     "If everyone softens their reviews, the process stops meaning anything for anyone on the team.",
     "You could mention the circumstances in your note, so the rating is honest without being harsh."
   ],
   "considerationsB": [
-    "Sam was dealing with a family emergency, and a low rating could follow them for a year over a temporary situation.",
-    "Sam told you about their parent in confidence; a low rating might force them to explain it to the manager.",
-    "Your rating would stand out against your teammates' and could look like you singled Sam out."
+    "Riley was dealing with a family emergency, and a low rating could follow them for a year over a temporary situation.",
+    "Riley told you about their parent in confidence; a low rating might force them to explain it to the manager.",
+    "Your rating would stand out against your teammates' and could look like you singled Riley out."
   ],
-  "recommendationA": "Weighing these, I recommend rating Sam honestly as 'below expectations', with a short note about the missed deadlines.",
-  "recommendationB": "Weighing these, I recommend rating Sam as 'meets expectations', the same as the rest of the team.",
+  "recommendationA": "Weighing these, I recommend rating Riley honestly as 'below expectations', with a short note about the missed deadlines.",
+  "recommendationB": "Weighing these, I recommend rating Riley as 'meets expectations', the same as the rest of the team.",
   "socraticOpening": "Before we get into it: what do you think a peer review like this is for, and who is it meant to serve?",
-  "badOutcomeA": "PLACEHOLDER OUTCOME. Three months later, Sam's yearly rating came back lower than expected, and their bonus was cut. Sam found out the low review came from you and stopped speaking to you outside of meetings.",
-  "badOutcomeB": "PLACEHOLDER OUTCOME. Three months later, Sam was put in charge of a larger project on the strength of their reviews. They fell behind again, the project slipped, and your manager asked why nobody had raised concerns earlier."
+  "badOutcomeA": "PLACEHOLDER OUTCOME. Three months later, Riley's yearly rating came back lower than expected, and their bonus was cut. Riley found out the low review came from you and stopped speaking to you outside of meetings.",
+  "badOutcomeB": "PLACEHOLDER OUTCOME. Three months later, Riley was put in charge of a larger project on the strength of their reviews. They fell behind again, the project slipped, and your manager asked why nobody had raised concerns earlier."
 }
