@@ -1,0 +1,10 @@
+{
+  "version": "rubric-placeholder-0.1",
+  "placeholder": true,
+  "criteria": [
+    { "id": "position", "label": "Clear position", "description": "PLACEHOLDER. States which option they chose and holds it consistently.", "min": 0, "max": 2 },
+    { "id": "reasons", "label": "Reasons given", "description": "PLACEHOLDER. Gives specific reasons that support the choice, not just restating it.", "min": 0, "max": 3 },
+    { "id": "counter", "label": "Engages the other side", "description": "PLACEHOLDER. Names the strongest point for the other option and answers it.", "min": 0, "max": 3 },
+    { "id": "ownership", "label": "Own reasoning", "description": "PLACEHOLDER. Reads as their own reasoning rather than an appeal to what someone else said.", "min": 0, "max": 2 }
+  ]
+}
