@@ -9,8 +9,11 @@
     "directory": ".open-next/assets",
     "binding": "ASSETS"
   },
+  // Off so Cloudflare keeps no request logs (they can include IP addresses; study rule 9).
+  // Turn back on temporarily only to debug, and turn off again before participants join.
   "observability": {
-    "enabled": true
+    "enabled": false,
+    "logs": { "enabled": false, "invocation_logs": false }
   },
   "d1_databases": [
     {
