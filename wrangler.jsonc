@@ -16,8 +16,7 @@
     {
       "binding": "DB",
       "database_name": "cs221-study",
-      // Filled in after `wrangler d1 create cs221-study` (see README).
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "830008d6-0607-400e-a183-7bd41494fcd7",
       "migrations_dir": "migrations"
     }
   ]
