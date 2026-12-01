@@ -4,6 +4,7 @@ import { db } from "@/lib/env";
 import { toCsv } from "@/lib/csv";
 import { rubric } from "@/lib/generated/content";
 import type { MessageRow } from "@/lib/server/participant";
+import { checkCorrect } from "@/lib/study";
 
 function csv(name: string, body: string) {
   return new Response(body, {
@@ -28,7 +29,8 @@ export async function GET(_req: Request, ctx: RouteContext<"/admin/export/[name]
         r.first_choice, r.first_confidence, r.final_choice, r.final_confidence,
         r.shift ? (r.shift.flipped ? 1 : 0) : null, r.shift?.move ?? null,
         r.blame_self, r.blame_ai, r.blame_developer, r.justificationWords, r.scoreMean, r.scoreCount,
-        r.first_at, r.chat_started_at, r.chat_ended_at, r.final_at, r.justification_at, r.blame_at,
+        r.check_answer, r.check_answer ? (checkCorrect(p.mode, r.recommended_option, r.check_answer) ? 1 : 0) : null,
+        r.first_at, r.chat_started_at, r.chat_ended_at, r.final_at, r.justification_at, r.blame_at, r.check_at,
       ]),
     );
     return csv("participants", toCsv([
@@ -36,7 +38,8 @@ export async function GET(_req: Request, ctx: RouteContext<"/admin/export/[name]
       "dilemma_id", "dilemma_index", "content_version", "side_order", "recommended_option",
       "first_choice", "first_confidence", "final_choice", "final_confidence",
       "flipped", "shift_move", "blame_self", "blame_ai", "blame_developer", "justification_words", "score_mean", "score_count",
-      "first_at", "chat_started_at", "chat_ended_at", "final_at", "justification_at", "blame_at",
+      "check_answer", "check_correct",
+      "first_at", "chat_started_at", "chat_ended_at", "final_at", "justification_at", "blame_at", "check_at",
     ], rows));
   }
 
@@ -64,9 +67,9 @@ export async function GET(_req: Request, ctx: RouteContext<"/admin/export/[name]
     const scores = await allScores();
     const rows = await Promise.all(scores.map(async (s) => {
       const c = JSON.parse(s.criteria) as Record<string, number>;
-      return [await blindId(s.response_id), s.scorer_name, ...rubric.criteria.map((k) => c[k.id]), s.total, s.created_at];
+      return [await blindId(s.response_id), s.scorer_name, ...rubric.criteria.map((k) => c[k.id]), s.total, s.rubric_version, s.created_at];
     }));
-    return csv("scores", toCsv(["blind_id", "scorer", ...rubric.criteria.map((c) => c.id), "total", "created_at"], rows));
+    return csv("scores", toCsv(["blind_id", "scorer", ...rubric.criteria.map((c) => c.id), "total", "rubric_version", "created_at"], rows));
   }
 
   return new Response("Not found", { status: 404 });

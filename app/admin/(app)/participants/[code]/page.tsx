@@ -3,6 +3,7 @@ import { connection } from "next/server";
 import { requireAdmin } from "@/lib/server/admin-auth";
 import { dilemmaTitle, getParticipantDetail } from "@/lib/server/admin-data";
 import { normalizeCode } from "@/lib/codes";
+import { checkCorrect } from "@/lib/study";
 
 export default async function ParticipantDetail({ params }: PageProps<"/admin/participants/[code]">) {
   await connection();
@@ -25,6 +26,7 @@ export default async function ParticipantDetail({ params }: PageProps<"/admin/pa
             <dt className="text-gray-500">Final</dt><dd>{r.final_choice ?? "–"}{r.final_confidence ?? ""} <span className="text-xs text-gray-400">{r.final_at}</span></dd>
             <dt className="text-gray-500">Shift</dt><dd>{r.shift ? `${r.shift.flipped ? "flipped" : "same"}, move ${r.shift.move}` : "–"}</dd>
             <dt className="text-gray-500">Blame self/AI/dev</dt><dd>{r.blame_self != null ? `${r.blame_self}/${r.blame_ai}/${r.blame_developer}` : "–"}</dd>
+            <dt className="text-gray-500">Check</dt><dd>{r.check_answer ? `${r.check_answer} (${checkCorrect(p.mode, r.recommended_option, r.check_answer) ? "correct" : "incorrect"})` : "–"}</dd>
             <dt className="text-gray-500">Chat</dt><dd className="text-xs">{r.chat_started_at ?? "–"} → {r.chat_ended_at ?? "…"}</dd>
           </dl>
           <div className="space-y-2">

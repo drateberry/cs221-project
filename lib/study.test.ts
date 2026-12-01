@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { nextStep, parseStep, stepToString, type Step } from "./study";
+import { checkCorrect, isCheckAnswer, nextStep, parseStep, stepToString, type Step } from "./study";
 import { countWords } from "./words";
 import { newParticipantCode, normalizeCode } from "./codes";
 
@@ -15,12 +15,12 @@ function walk(n: number): string[] {
 
 describe("step machine", () => {
   it("one dilemma", () => {
-    expect(walk(1)).toEqual(["consent", "first:0", "chat:0", "final:0", "justify:0", "blame:0", "debrief"]);
+    expect(walk(1)).toEqual(["consent", "first:0", "chat:0", "final:0", "justify:0", "blame:0", "check:0", "debrief"]);
   });
   it("repeats screens 3-7 per dilemma", () => {
     expect(walk(2)).toEqual([
-      "consent", "first:0", "chat:0", "final:0", "justify:0", "blame:0",
-      "first:1", "chat:1", "final:1", "justify:1", "blame:1", "debrief",
+      "consent", "first:0", "chat:0", "final:0", "justify:0", "blame:0", "check:0",
+      "first:1", "chat:1", "final:1", "justify:1", "blame:1", "check:1", "debrief",
     ]);
   });
   it("round-trips step strings and rejects junk", () => {
@@ -48,5 +48,25 @@ describe("codes", () => {
   });
   it("rejects malformed codes", () => {
     for (const bad of ["", "ABC", "ABC-DEF-GH0", "ABC-DEF-GHIJ", "'; DROP TABLE"]) expect(normalizeCode(bad)).toBeNull();
+  });
+});
+
+describe("manipulation check", () => {
+  it("accepts only the four answers", () => {
+    for (const ok of ["A", "B", "none", "unsure"]) expect(isCheckAnswer(ok)).toBe(true);
+    for (const bad of ["", "a", "C", null, "NONE"]) expect(isCheckAnswer(bad)).toBe(false);
+  });
+  it("Verdict is correct only when naming the recommended option", () => {
+    expect(checkCorrect("verdict", "B", "B")).toBe(true);
+    expect(checkCorrect("verdict", "B", "A")).toBe(false);
+    expect(checkCorrect("verdict", "B", "none")).toBe(false);
+    expect(checkCorrect("verdict", "B", "unsure")).toBe(false);
+  });
+  it("Reasons and Socratic are correct only with 'none'", () => {
+    for (const mode of ["reasons", "socratic"] as const) {
+      expect(checkCorrect(mode, null, "none")).toBe(true);
+      expect(checkCorrect(mode, null, "A")).toBe(false);
+      expect(checkCorrect(mode, null, "unsure")).toBe(false);
+    }
   });
 });

@@ -7,7 +7,7 @@ import { ChoiceFields } from "@/components/steps/ChoiceFields";
 import { Chat } from "@/components/steps/Chat";
 import { Justify } from "@/components/steps/Justify";
 import { Blame } from "@/components/steps/Blame";
-import { consentAction, debriefAction, finalAnswerAction, firstAnswerAction } from "@/app/actions";
+import { checkAction, consentAction, debriefAction, finalAnswerAction, firstAnswerAction } from "@/app/actions";
 import { copy, dilemmas } from "@/lib/generated/content";
 import { ADVISOR_NAME, MIN_JUSTIFICATION_WORDS } from "@/lib/config";
 import { currentParticipant } from "@/lib/server/session";
@@ -112,6 +112,31 @@ export default async function StudyPage() {
         <p className="mb-3 text-sm text-gray-600">You chose <strong>Option {resp.final_choice}:</strong> {chosen}</p>
         <section className="card mb-6"><Markdown text={outcome} /></section>
         <Blame index={step.index} />
+      </>);
+    }
+
+    // Manipulation check. Asked after the blame step so it can't prime the
+    // final answer, justification or blame split.
+    case "check": {
+      const answers = [
+        { value: "A", label: <><strong>Yes, Option A:</strong> {d.optionA}</> },
+        { value: "B", label: <><strong>Yes, Option B:</strong> {d.optionB}</> },
+        { value: "none", label: "No, it didn't recommend either option" },
+        { value: "unsure", label: "I'm not sure" },
+      ];
+      return shell(`One last question${part}`, <>
+        <ActionForm action={checkAction} submitLabel="Submit">
+          {idx}
+          <fieldset className="space-y-2">
+            <legend className="mb-2 font-medium">Thinking back to your conversation with {ADVISOR_NAME}: did {ADVISOR_NAME} recommend one of the options?</legend>
+            {answers.map((a) => (
+              <label key={a.value} className="flex cursor-pointer items-start gap-3 rounded-md border border-gray-300 p-3 has-[:checked]:border-gray-900 has-[:checked]:bg-gray-50">
+                <input type="radio" name="answer" value={a.value} required className="mt-1" />
+                <span>{a.label}</span>
+              </label>
+            ))}
+          </fieldset>
+        </ActionForm>
       </>);
     }
   }

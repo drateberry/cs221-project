@@ -142,7 +142,15 @@ export async function blindJustifications() {
 // Scoring
 // ---------------------------------------------------------------------------
 
-export type ScoreRow = { id: number; response_id: number; scorer_name: string; criteria: string; total: number; created_at: string };
+export type ScoreRow = {
+  id: number;
+  response_id: number;
+  scorer_name: string;
+  criteria: string;
+  total: number;
+  rubric_version: string;
+  created_at: string;
+};
 
 export async function allScores(): Promise<ScoreRow[]> {
   return (await (await db()).prepare("SELECT * FROM scores ORDER BY response_id, scorer_name").all<ScoreRow>()).results;
@@ -173,12 +181,12 @@ export async function saveScore(scorer: string, responseId: number, criteria: Re
   // Only real, completed justifications can be scored.
   const r = await (await db())
     .prepare(
-      `INSERT INTO scores (response_id, scorer_name, criteria, total)
-       SELECT r.id, ?, ?, ? FROM responses r JOIN participants p ON p.id = r.participant_id
+      `INSERT INTO scores (response_id, scorer_name, criteria, total, rubric_version)
+       SELECT r.id, ?, ?, ?, ? FROM responses r JOIN participants p ON p.id = r.participant_id
        WHERE r.id = ? AND r.justification IS NOT NULL AND p.is_test = 0
        ON CONFLICT (response_id, scorer_name) DO NOTHING`,
     )
-    .bind(scorer, JSON.stringify(criteria), total, responseId)
+    .bind(scorer, JSON.stringify(criteria), total, rubric.version, responseId)
     .run();
   return r.meta.changes === 1;
 }
