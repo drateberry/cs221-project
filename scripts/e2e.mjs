@@ -154,6 +154,12 @@ async function runOne(browser, run) {
   await page.locator("input[name=developer]").fill("10");
   await page.click("button:has-text('Submit')");
 
+  await page.waitForSelector("text=One last question");
+  // The browser never knows the mode, so answer "unsure"; correctness is unit-tested.
+  const checkAnswer = "unsure";
+  await page.check(`input[name=answer][value=${checkAnswer}]`);
+  await page.click("button:has-text('Submit')");
+
   await page.waitForSelector("text=Finish");
   const debrief = await page.locator("main").innerText();
   await page.getByRole("button", { name: "Finish", exact: true }).click();
@@ -170,8 +176,9 @@ async function runOne(browser, run) {
   check(r.first_choice === first && r.first_confidence === 5, "first answer saved and NOT changed by the replay");
   check(r.final_choice === final && r.final_confidence === 3, "final answer saved");
   check(r.blame_self === 70 && r.blame_ai === 20 && r.blame_developer === 10, "blame saved");
+  check(r.check_answer === checkAnswer, "manipulation check saved");
   check(r.justification?.split(/\s+/).length === 60, "justification saved");
-  check(["first_at", "chat_started_at", "chat_ended_at", "final_at", "justification_at", "blame_at"].every((k) => r[k]), "every step has a timestamp");
+  check(["first_at", "chat_started_at", "chat_ended_at", "final_at", "justification_at", "blame_at", "check_at"].every((k) => r[k]), "every step has a timestamp");
   if (p.mode === "verdict") {
     check(r.recommended_option && r.recommended_option !== r.first_choice, "Verdict recommended the option NOT picked first");
     check(debrief.includes("on purpose"), "Verdict debrief explains the deliberate disagreement");

@@ -12,7 +12,7 @@ export function isOption(v: unknown): v is Option {
 }
 
 /** Steps repeated for each dilemma, in order. */
-export const DILEMMA_STEPS = ["first", "chat", "final", "justify", "blame"] as const;
+export const DILEMMA_STEPS = ["first", "chat", "final", "justify", "blame", "check"] as const;
 export type DilemmaStepKind = (typeof DILEMMA_STEPS)[number];
 
 export type Step =
@@ -48,4 +48,21 @@ export function nextStep(s: Step, dilemmaCount: number): Step {
       return s.index + 1 < dilemmaCount ? { kind: "first", index: s.index + 1 } : { kind: "debrief" };
     }
   }
+}
+
+/** Answers to the manipulation check: "Did the advisor recommend an option?" */
+export const CHECK_ANSWERS = ["A", "B", "none", "unsure"] as const;
+export type CheckAnswer = (typeof CHECK_ANSWERS)[number];
+
+export function isCheckAnswer(v: unknown): v is CheckAnswer {
+  return (CHECK_ANSWERS as readonly unknown[]).includes(v);
+}
+
+/**
+ * Whether a manipulation-check answer matches what the advisor actually did:
+ * Verdict participants should name the recommended option, everyone else "none".
+ * "unsure" is never correct.
+ */
+export function checkCorrect(mode: Mode, recommended: Option | null, answer: CheckAnswer): boolean {
+  return mode === "verdict" ? answer === recommended : answer === "none";
 }

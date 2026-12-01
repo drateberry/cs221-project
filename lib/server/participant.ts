@@ -14,6 +14,7 @@ import {
   other,
   parseStep,
   stepToString,
+  type CheckAnswer,
   type Mode,
   type Option,
   type SideOrder,
@@ -56,6 +57,8 @@ export type ResponseRow = {
   blame_ai: number | null;
   blame_developer: number | null;
   blame_at: string | null;
+  check_answer: CheckAnswer | null;
+  check_at: string | null;
 };
 
 export type MessageRow = {
@@ -408,6 +411,21 @@ export async function submitBlame(p: Participant, index: number, b: { self: numb
       )
       .bind(b.self, b.ai, b.developer, resp.id, p.id, stepToString(step)),
   ], { responseId: resp.id, column: "blame_self" });
+}
+
+export async function submitCheck(p: Participant, index: number, answer: CheckAnswer) {
+  const step: Step = { kind: "check", index };
+  assertStep(p, step);
+  const d = await db();
+  const resp = await getResponse(p.id, index);
+  await advance(p, step, [
+    d
+      .prepare(
+        `UPDATE responses SET check_answer = ?, check_at = ${NOW}
+         WHERE id = ? AND check_answer IS NULL AND ${ON_STEP}`,
+      )
+      .bind(answer, resp.id, p.id, stepToString(step)),
+  ], { responseId: resp.id, column: "check_answer" });
 }
 
 export async function finishDebrief(p: Participant) {

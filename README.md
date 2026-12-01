@@ -41,7 +41,8 @@ npm run deploy
 1. Log in at `/admin` with `ADMIN_PASSWORD`.
 2. **Settings**: tick the active dilemmas, choose dilemmas per participant and the turn limit, set a session code, and open the study.
 3. Give participants the site URL and the session code. Each gets a personal code to resume with.
-4. Close the study in Settings when you're done. People already in can still finish.
+4. Before opening the study, replace the placeholder rubric and dilemma (the results page warns while the rubric is a placeholder). Each score records the rubric version it was given under.
+5. Close the study in Settings when you're done. People already in can still finish.
 
 To try the flow yourself without touching the rotation or the results, use **Start as verdict / reasons / socratic** on the admin overview. Those participants are flagged as test.
 
@@ -59,7 +60,7 @@ After changing content: `npm test`, then `npm run deploy`.
 ## Checks
 
 ```bash
-npm test                 # unit tests (shift, rotation, blame, steps, content, prompts, CSV)
+npm test                 # unit tests (shift, rotation, blame, steps, manipulation check, breakdowns, content, prompts, CSV)
 npm run check:modes      # 10 adversarial messages per mode against the real model; needs ANTHROPIC_API_KEY
 npm run preview          # then, in another terminal:
 npm run e2e -- --runs 3 --admin <local admin password>

@@ -7,7 +7,7 @@ import { refresh } from "next/cache";
 import { normalizeCode } from "@/lib/codes";
 import { parseBlame } from "@/lib/blame";
 import { countWords } from "@/lib/words";
-import { isOption } from "@/lib/study";
+import { isCheckAnswer, isOption } from "@/lib/study";
 import { MAX_CHAT_MESSAGE_CHARS, MAX_JUSTIFICATION_CHARS, MIN_JUSTIFICATION_WORDS } from "@/lib/config";
 import { dilemmas } from "@/lib/generated/content";
 import { getSettings } from "@/lib/server/settings";
@@ -25,6 +25,7 @@ import {
   insertAdvisorMessage,
   insertParticipantMessage,
   submitBlame,
+  submitCheck,
   submitConsent,
   submitFinalAnswer,
   submitFirstAnswer,
@@ -141,6 +142,15 @@ export async function blameAction(_: FormState, form: FormData): Promise<FormSta
       throw new StudyError(`Please adjust the sliders: ${(e as Error).message}.`);
     }
     await submitBlame(p, indexOf(form), b);
+  });
+}
+
+export async function checkAction(_: FormState, form: FormData): Promise<FormState> {
+  return run(async () => {
+    const p = await requireParticipant();
+    const answer = form.get("answer");
+    if (!isCheckAnswer(answer)) throw new StudyError("Please choose one answer.");
+    await submitCheck(p, indexOf(form), answer);
   });
 }
 
