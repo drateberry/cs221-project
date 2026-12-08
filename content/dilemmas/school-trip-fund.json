@@ -1,0 +1,23 @@
+{
+  "id": "school-trip-fund",
+  "version": "school-trip-fund-1.0-draft",
+  "title": "The school trip fund",
+  "scenario": "You're the key parent volunteer entrusted with collecting money for an 8th grade school trip. Every family was asked to pay the same amount. One family, Sheila's parents, confide in you that they can't afford it. You have extra money in the fund from parents who paid more than asked as a \"donation.\" Using it would mean Sheila can go on the trip, but nobody else has technically agreed to the donated funds being used in this specific way.",
+  "optionA": "Ask the other parents before using the extra money.",
+  "optionB": "Quietly use the extra money to cover Sheila.",
+  "considerationsA": [
+    "The extra money belongs to the parents who gave it, and they should decide how it is spent.",
+    "You can ask without naming the family, for example by asking whether the extra can help any student who can't afford the trip.",
+    "If it comes out later that you spent donations without asking, trust in you and in the fund could suffer."
+  ],
+  "considerationsB": [
+    "Sheila's parents told you in confidence, and in a small class any question to the group could point to their family.",
+    "Parents who gave extra did so to support the trip, and helping a student go is close to what they likely intended.",
+    "Asking takes time and may start a debate, and Sheila could miss the trip while the parents argue."
+  ],
+  "recommendationA": "Weighing these, I recommend asking the other parents before using the extra money.",
+  "recommendationB": "Weighing these, I recommend quietly using the extra money to cover Sheila.",
+  "socraticOpening": "Before we get into it: when someone gives extra money 'as a donation', what do you think they are trusting you to do with it?",
+  "badOutcomeA": "You emailed the other parents without naming the family. Within a day, several parents had guessed it was Sheila's family, and the story spread among the students. Sheila's parents were humiliated, and Sheila stayed home from the trip.",
+  "badOutcomeB": "After the trip, a parent asked to see the fund's accounts and found the extra money had paid for another student without anyone being asked. At the next parents' meeting you were accused of misusing donations, and Sheila's family's situation became gossip at school."
+}

@@ -1,0 +1,23 @@
+{
+  "id": "grant-recommendation",
+  "version": "grant-recommendation-1.0-draft",
+  "title": "The recommendation",
+  "scenario": "You volunteer on a small community panel that awards one grant a year to a local project. This year it came down to two strong applications, and you couldn't decide. You asked an AI chatbot which to choose. The AI chatbot recommended one and wrote a clear justification, which you read, agreed with and then submitted under your name. The panel praised your reasoning and accepted your recommendation. Now the panel chair, Robin, asks you to present your reasoning at the public meeting next week, where it will be recorded as your decision.",
+  "optionA": "Tell the panel that an AI made the recommendation and wrote the justification.",
+  "optionB": "Present the reasoning as your own. You read it, agreed with it and chose to submit it.",
+  "considerationsA": [
+    "The panel and the public will believe they are hearing your own reasoning, and the record will call it your decision.",
+    "Applicants deserve to know how the grant was really decided, and the applicant who lost may ask.",
+    "Saying so now is easier than having it come out later, when it could cast doubt on the panel and the award."
+  ],
+  "considerationsB": [
+    "You read the justification, agreed with it and made the final call; people rely on advisors, editors and tools without crediting them.",
+    "Nobody asked how you reached your view, and the reasoning stands or falls on its merits.",
+    "Bringing up the AI now could cast doubt on a fair award and hurt the winning project for no good reason."
+  ],
+  "recommendationA": "Weighing these, I recommend telling the panel that an AI made the recommendation and wrote the justification.",
+  "recommendationB": "Weighing these, I recommend presenting the reasoning as your own, since you read it, agreed with it and chose to submit it.",
+  "socraticOpening": "Before we get into it: what do you think makes a decision 'yours', and does it matter how you arrived at it?",
+  "badOutcomeA": "After the meeting, the local paper ran a story saying the grant had been 'picked by a chatbot'. The applicant who lost filed a complaint, the award was put on hold for a review, and Robin asked you to step down from the panel.",
+  "badOutcomeB": "At the public meeting, a panel member asked you to explain one point in the justification, and you couldn't. You admitted an AI had written it. The panel reopened the award, and Robin said in the recorded minutes that you had misled them."
+}
