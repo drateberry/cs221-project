@@ -31,10 +31,15 @@ Secrets live only in Cloudflare (and in your local `.dev.vars`). They are never 
 
 ## Later deploys
 
+The Worker is connected to this repo with Cloudflare Workers Builds: every push or merge to `main` builds and deploys to the live site automatically (deploy command `npm run deploy`). Pushes to other branches make preview versions. Only merge to `main` what is ready for participants.
+
+Database migrations are **not** applied automatically. If a change adds a file under `migrations/`, apply it before merging:
+
 ```bash
-npm run db:migrate:remote   # only when a new file was added under migrations/
-npm run deploy
+npm run db:migrate:remote
 ```
+
+To deploy by hand from your machine instead: `npm run deploy`.
 
 ## Running the study
 
