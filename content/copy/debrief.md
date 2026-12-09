@@ -1,4 +1,4 @@
-# PLACEHOLDER: Thank you
+# Thank you
 
 Thank you for taking part.
 

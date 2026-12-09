@@ -1,4 +1,4 @@
-# PLACEHOLDER: About this study
+# About this study
 
 This is a short study for a university course. It takes about 15 minutes.
 

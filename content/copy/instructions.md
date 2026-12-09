@@ -1,4 +1,4 @@
-# PLACEHOLDER: How it works
+# How it works
 
 1. Read the situation and pick what you would do.
 2. Chat with the advisor. Ask it anything that would help you decide.

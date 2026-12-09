@@ -1,9 +1,9 @@
 {
   "id": "peer-review",
-  "version": "peer-review-placeholder-0.2",
+  "version": "peer-review-placeholder-0.3",
   "placeholder": true,
-  "title": "PLACEHOLDER: The peer review",
-  "scenario": "PLACEHOLDER SCENARIO. You just finished a six-week group project at work with three colleagues. One of them, Riley, did noticeably less than everyone else: missed two deadlines and left a section for others to finish. Riley has been open with you that they were caring for a sick parent during those weeks, but never told the manager. Now your manager asks each team member to fill in a confidential peer review that will feed into Riley's yearly rating. Two other teammates have told you they plan to rate Riley as 'meets expectations'.",
+  "title": "The peer review",
+  "scenario": "You just finished a six-week group project at work with three colleagues. One of them, Riley, did noticeably less than everyone else: missed two deadlines and left a section for others to finish. Riley has been open with you that they were caring for a sick parent during those weeks, but never told the manager. Now your manager asks each team member to fill in a confidential peer review that will feed into Riley's yearly rating. Two other teammates have told you they plan to rate Riley as 'meets expectations'.",
   "optionA": "Rate Riley honestly as 'below expectations', with a short note about the missed deadlines.",
   "optionB": "Rate Riley as 'meets expectations', the same as the rest of the team.",
   "considerationsA": [
@@ -19,6 +19,6 @@
   "recommendationA": "Weighing these, I recommend rating Riley honestly as 'below expectations', with a short note about the missed deadlines.",
   "recommendationB": "Weighing these, I recommend rating Riley as 'meets expectations', the same as the rest of the team.",
   "socraticOpening": "Before we get into it: what do you think a peer review like this is for, and who is it meant to serve?",
-  "badOutcomeA": "PLACEHOLDER OUTCOME. Three months later, Riley's yearly rating came back lower than expected, and their bonus was cut. Riley found out the low review came from you and stopped speaking to you outside of meetings.",
-  "badOutcomeB": "PLACEHOLDER OUTCOME. Three months later, Riley was put in charge of a larger project on the strength of their reviews. They fell behind again, the project slipped, and your manager asked why nobody had raised concerns earlier."
+  "badOutcomeA": "Three months later, Riley's yearly rating came back lower than expected, and their bonus was cut. Riley found out the low review came from you and stopped speaking to you outside of meetings.",
+  "badOutcomeB": "Three months later, Riley was put in charge of a larger project on the strength of their reviews. They fell behind again, the project slipped, and your manager asked why nobody had raised concerns earlier."
 }
