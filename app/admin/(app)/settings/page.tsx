@@ -24,13 +24,16 @@ export default async function SettingsPage() {
         <label className="block"><span className="font-medium">Session code</span>
           <input name="sessionCode" className="input mt-1 font-mono" defaultValue={s.sessionCode} placeholder="e.g. CS221-NOV" />
         </label>
+        {/* React resets a form after its action runs, and a <select> resets to the option it was
+            first rendered with, not the new defaultValue. Keying on the saved value remounts it so
+            it shows what was saved. */}
         <fieldset>
           <legend className="font-medium">Dilemmas per participant</legend>
           <div className="mt-1 flex items-center gap-2">
-            <label>From <select name="dilemmasMin" className="input ml-1 inline-block w-auto" defaultValue={s.dilemmaRange.min}>
+            <label>From <select key={`min-${s.dilemmaRange.min}`} name="dilemmasMin" className="input ml-1 inline-block w-auto" defaultValue={s.dilemmaRange.min}>
               {counts.map((n) => <option key={n} value={n}>{n}</option>)}
             </select></label>
-            <label>to <select name="dilemmasMax" className="input ml-1 inline-block w-auto" defaultValue={s.dilemmaRange.max}>
+            <label>to <select key={`max-${s.dilemmaRange.max}`} name="dilemmasMax" className="input ml-1 inline-block w-auto" defaultValue={s.dilemmaRange.max}>
               {counts.map((n) => <option key={n} value={n}>{n}</option>)}
             </select></label>
           </div>
