@@ -72,7 +72,7 @@ export function Chat(props: {
                 send();
               }
             }}
-            placeholder={`Write to ${props.advisorName}…`}
+            placeholder={`Ask ${props.advisorName} a question or share your thinking about the situation…`}
             disabled={pending}
           />
           <div className="flex items-center justify-between text-sm text-gray-600">

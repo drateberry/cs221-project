@@ -25,7 +25,7 @@ export type Criterion = { id: string; label: string; description: string; min: n
 export type Rubric = { version: string; placeholder?: boolean; criteria: Criterion[] };
 
 export const MODES = ["verdict", "reasons", "socratic"] as const;
-export const COPY_FILES = ["consent", "instructions", "debrief"] as const;
+export const COPY_FILES = ["consent", "instructions", "chat", "debrief"] as const;
 
 /** Variables a prompt template may use. Anything else is a typo and fails the build. */
 export const PROMPT_VARS = [

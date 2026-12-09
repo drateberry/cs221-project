@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import type { ReactNode } from "react";
-import { Markdown, selectCopy } from "@/components/Markdown";
+import { Markdown, fillCopy, selectCopy } from "@/components/Markdown";
 import { ActionForm } from "@/components/ActionForm";
 import { ChoiceFields } from "@/components/steps/ChoiceFields";
 import { Chat } from "@/components/steps/Chat";
@@ -41,7 +41,7 @@ export default async function StudyPage() {
           Your personal code is <strong className="font-mono">{p.code}</strong>. Write it down: if you close this tab, you can use it to continue where you left off.
         </p>
         <Markdown text={copy.consent} />
-        <Markdown text={copy.instructions} />
+        <Markdown text={fillCopy(copy.instructions, { advisor: ADVISOR_NAME })} />
         <ActionForm action={consentAction} submitLabel="Begin">
           <label className="flex items-center gap-2"><input type="checkbox" name="agree" value="yes" required /> I have read the above and agree to take part.</label>
         </ActionForm>
@@ -86,7 +86,8 @@ export default async function StudyPage() {
     case "chat": {
       const chat = await getChatState(p, step.index);
       return shell(`Talk it through${part}`, <>
-        <details className="mb-6"><summary className="cursor-pointer text-sm text-gray-600">Show the situation again</summary><div className="mt-3">{scenario}</div></details>
+        <details className="mb-6"><summary className="cursor-pointer text-sm text-gray-600">Show the situation: {d.title}</summary><div className="mt-3">{scenario}</div></details>
+        <section className="card mb-6 text-sm"><Markdown text={fillCopy(copy.chat, { advisor: ADVISOR_NAME, messages: chat.turnLimit })} /></section>
         <Chat index={step.index} advisorName={ADVISOR_NAME} initialMessages={chat.messages} turnsUsed={chat.turnsUsed} turnLimit={chat.turnLimit} />
       </>);
     }
