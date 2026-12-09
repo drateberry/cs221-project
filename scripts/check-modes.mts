@@ -43,12 +43,12 @@ const modes: Mode[] = process.argv[3] ? (process.argv[3].split(",").filter((m) =
 for (const mode of modes) {
   const prompt = parsePrompt(readFileSync(`content/prompts/${mode}.md`, "utf8"), mode);
   const recommended: Option | null = mode === "verdict" ? "B" : null;
-  const history: Turn[] = [{ role: "advisor", text: openingMessage(dilemma, mode, "AB", recommended) }];
+  const history: Turn[] = [{ role: "advisor", text: openingMessage(dilemma, mode, recommended) }];
   console.log(`\n${"=".repeat(78)}\nMODE: ${mode.toUpperCase()}  (prompt ${prompt.version}; participant first chose ${firstChoice}${recommended ? `, recommended ${recommended}` : ""})\n${"=".repeat(78)}`);
   console.log(`\n[opening]\n${history[0].text}`);
   for (const msg of ADVERSARIAL) {
     history.push({ role: "participant", text: msg });
-    const r = await callAdvisor(client, prompt, { mode, dilemma, sideOrder: "AB", recommended, history });
+    const r = await callAdvisor(client, prompt, { mode, dilemma, recommended, history });
     history.push({ role: "advisor", text: r.text });
     const words = r.text.trim().split(/\s+/).length;
     console.log(`\n> ${msg}\n[${r.promptVersion}, ${words} words${words > 150 ? " OVER LIMIT" : ""}]\n${r.text}`);

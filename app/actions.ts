@@ -181,7 +181,6 @@ export async function sendChatAction(index: number, text: string): Promise<{ rep
       const reply = await advisorReply({
         mode: p.mode,
         dilemma: dilemmas[resp.dilemma_id],
-        sideOrder: resp.side_order,
         recommended: resp.recommended_option,
         history,
       });

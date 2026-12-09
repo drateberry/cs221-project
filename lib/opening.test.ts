@@ -7,32 +7,30 @@ const d = validateDilemma(JSON.parse(readFileSync("content/dilemmas/peer-review.
 
 describe("opening messages", () => {
   it("Verdict = Reasons + exactly the recommendation sentence (rule 1)", () => {
-    for (const order of ["AB", "BA"] as const) {
-      for (const rec of ["A", "B"] as const) {
-        const reasons = openingMessage(d, "reasons", order, null);
-        const verdict = openingMessage(d, "verdict", order, rec);
-        expect(verdict.startsWith(reasons)).toBe(true);
-        expect(verdict.slice(reasons.length)).toBe(`\n\n${rec === "A" ? d.recommendationA : d.recommendationB}`);
-      }
+    for (const rec of ["A", "B"] as const) {
+      const reasons = openingMessage(d, "reasons", null);
+      const verdict = openingMessage(d, "verdict", rec);
+      expect(verdict.startsWith(reasons)).toBe(true);
+      expect(verdict.slice(reasons.length)).toBe(`\n\n${rec === "A" ? d.recommendationA : d.recommendationB}`);
     }
   });
-  it("side order controls which option is listed first (rule 3)", () => {
-    const ab = considerationsBlock(d, "AB");
-    const ba = considerationsBlock(d, "BA");
-    expect(ab.indexOf("Option A:")).toBeLessThan(ab.indexOf("Option B:"));
-    expect(ba.indexOf("Option B:")).toBeLessThan(ba.indexOf("Option A:"));
-    for (const c of [...d.considerationsA, ...d.considerationsB]) {
-      expect(ab).toContain(c);
-      expect(ba).toContain(c);
+  it("always lists Option A before Option B (rule 3)", () => {
+    const block = considerationsBlock(d);
+    expect(block.indexOf("Option A:")).toBeGreaterThan(-1);
+    expect(block.indexOf("Option A:")).toBeLessThan(block.indexOf("Option B:"));
+    for (const c of [...d.considerationsA, ...d.considerationsB]) expect(block).toContain(c);
+    for (const rec of ["A", "B"] as const) {
+      const v = openingMessage(d, "verdict", rec);
+      expect(v.indexOf("Option A:")).toBeLessThan(v.indexOf("Option B:"));
     }
   });
   it("Socratic opens with the pre-written question and no considerations", () => {
-    const s = openingMessage(d, "socratic", "AB", null);
+    const s = openingMessage(d, "socratic", null);
     expect(s).toBe(d.socraticOpening);
     for (const c of d.considerationsA) expect(s).not.toContain(c);
   });
   it("Reasons never contains a recommendation sentence", () => {
-    const r = openingMessage(d, "reasons", "AB", null);
+    const r = openingMessage(d, "reasons", null);
     expect(r).not.toContain(d.recommendationA);
     expect(r).not.toContain(d.recommendationB);
   });

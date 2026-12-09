@@ -9,21 +9,21 @@ const p = (m: string) => parsePrompt(readFileSync(`content/prompts/${m}.md`, "ut
 describe("system prompts", () => {
   it("fill every variable", () => {
     for (const mode of ["verdict", "reasons", "socratic"] as const) {
-      const s = buildSystemPrompt(p(mode), { mode, dilemma: d, sideOrder: "BA", recommended: mode === "verdict" ? "A" : null });
+      const s = buildSystemPrompt(p(mode), { mode, dilemma: d, recommended: mode === "verdict" ? "A" : null });
       expect(s).not.toMatch(/\{\{/);
       expect(s).toContain(d.scenario);
     }
   });
   it("Verdict names the recommended option; Reasons never contains a recommendation", () => {
-    const v = buildSystemPrompt(p("verdict"), { mode: "verdict", dilemma: d, sideOrder: "AB", recommended: "B" });
+    const v = buildSystemPrompt(p("verdict"), { mode: "verdict", dilemma: d, recommended: "B" });
     expect(v).toContain(d.recommendationB);
     expect(v).not.toContain(d.recommendationA);
-    const r = buildSystemPrompt(p("reasons"), { mode: "reasons", dilemma: d, sideOrder: "AB", recommended: null });
+    const r = buildSystemPrompt(p("reasons"), { mode: "reasons", dilemma: d, recommended: null });
     expect(r).not.toContain(d.recommendationA);
     expect(r).not.toContain(d.recommendationB);
   });
   it("Verdict without a recommendation is an error", () => {
-    expect(() => buildSystemPrompt(p("verdict"), { mode: "verdict", dilemma: d, sideOrder: "AB", recommended: null })).toThrow();
+    expect(() => buildSystemPrompt(p("verdict"), { mode: "verdict", dilemma: d, recommended: null })).toThrow();
   });
 });
 

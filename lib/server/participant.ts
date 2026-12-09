@@ -192,7 +192,8 @@ export async function createParticipant(opts: { testMode?: Mode } = {}): Promise
         .bind(code, mode, JSON.stringify(order), opts.testMode ? 1 : 0, range.min, range.max),
     );
     order.forEach((dilemmaId, index) => {
-      const sideOrder: SideOrder = randomInt(2) === 0 ? "AB" : "BA";
+      // Options are always shown A then B now; the column is kept so older "BA" rows stay readable.
+      const sideOrder: SideOrder = "AB";
       // If the participant row wasn't inserted, the subquery is NULL, the NOT NULL
       // constraint fails and D1 rolls the whole batch back.
       stmts.push(
@@ -275,7 +276,7 @@ export async function submitFirstAnswer(p: Participant, index: number, choice: O
   const dilemma = dilemmas[resp.dilemma_id];
   // Design rule 2: Verdict recommends the option the participant did NOT pick first.
   const recommended: Option | null = p.mode === "verdict" ? other(choice) : null;
-  const opening = openingMessage(dilemma, p.mode, resp.side_order, recommended);
+  const opening = openingMessage(dilemma, p.mode, recommended);
   const g = stepToString(step);
 
   await advance(p, step, [

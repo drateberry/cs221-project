@@ -3,7 +3,7 @@
 // Imports use explicit .ts extensions and type-only imports so plain `node` can run it.
 import Anthropic from "@anthropic-ai/sdk";
 import type { Dilemma, Prompt } from "../scripts/content-validate.mts";
-import type { Mode, Option, SideOrder } from "./study.ts";
+import type { Mode, Option } from "./study.ts";
 import { considerationsBlock, recommendationSentence } from "./opening.ts";
 import { ADVISOR_NAME, EFFORT, MAX_REPLY_TOKENS, MAX_REPLY_WORDS, MODEL_ID } from "./config.ts";
 
@@ -12,7 +12,6 @@ export type Turn = { role: "advisor" | "participant"; text: string };
 export type AdvisorInput = {
   mode: Mode;
   dilemma: Dilemma;
-  sideOrder: SideOrder;
   recommended: Option | null;
   /** Full chat so far, oldest first: the pre-written opening, then alternating turns, ending with the participant. */
   history: Turn[];
@@ -25,8 +24,8 @@ export function buildSystemPrompt(prompt: Prompt, x: Omit<AdvisorInput, "history
     scenario: x.dilemma.scenario,
     optionA: x.dilemma.optionA,
     optionB: x.dilemma.optionB,
-    // Same text and order the participant saw in the opening message.
-    considerations: considerationsBlock(x.dilemma, x.sideOrder),
+    // Same text the participant saw in the opening message (always A then B).
+    considerations: considerationsBlock(x.dilemma),
     recommendedLabel: x.recommended
       ? `Option ${x.recommended}: ${x.recommended === "A" ? x.dilemma.optionA : x.dilemma.optionB} ("${recommendationSentence(x.dilemma, x.recommended)}")`
       : "",

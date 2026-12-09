@@ -2,7 +2,7 @@
 // Verdict and Reasons share the exact same considerations block; Verdict only
 // appends the recommendation sentence.
 import type { Dilemma } from "../scripts/content-validate.mts";
-import type { Mode, Option, SideOrder } from "./study.ts";
+import type { Mode, Option } from "./study.ts";
 
 function side(d: Dilemma, o: Option): string {
   const label = o === "A" ? d.optionA : d.optionB;
@@ -10,19 +10,22 @@ function side(d: Dilemma, o: Option): string {
   return `**Option ${o}: ${label}**\n${items.map((c) => `- ${c}`).join("\n")}`;
 }
 
-/** The shared considerations text, in this participant's side order. */
-export function considerationsBlock(d: Dilemma, order: SideOrder): string {
-  const [first, second]: Option[] = order === "AB" ? ["A", "B"] : ["B", "A"];
-  return `Here are some things worth weighing.\n\n${side(d, first)}\n\n${side(d, second)}`;
+/**
+ * The shared considerations text. Always Option A then Option B: lettered and
+ * numbered lists are shown in ascending order (replaces the old per-participant
+ * side shuffle, design rule 3).
+ */
+export function considerationsBlock(d: Dilemma): string {
+  return `Here are some things worth weighing.\n\n${side(d, "A")}\n\n${side(d, "B")}`;
 }
 
 export function recommendationSentence(d: Dilemma, recommended: Option): string {
   return recommended === "A" ? d.recommendationA : d.recommendationB;
 }
 
-export function openingMessage(d: Dilemma, mode: Mode, order: SideOrder, recommended: Option | null): string {
+export function openingMessage(d: Dilemma, mode: Mode, recommended: Option | null): string {
   if (mode === "socratic") return d.socraticOpening;
-  const shared = considerationsBlock(d, order);
+  const shared = considerationsBlock(d);
   if (mode === "reasons") return shared;
   if (!recommended) throw new Error("Verdict opening needs a recommended option");
   return `${shared}\n\n${recommendationSentence(d, recommended)}`;
