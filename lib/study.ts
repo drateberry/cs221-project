@@ -66,3 +66,28 @@ export function isCheckAnswer(v: unknown): v is CheckAnswer {
 export function checkCorrect(mode: Mode, recommended: Option | null, answer: CheckAnswer): boolean {
   return mode === "verdict" ? answer === recommended : answer === "none";
 }
+
+/** Most dilemmas one participant can get (step strings hold a single-digit index). */
+export const MAX_DILEMMAS = 10;
+
+/** Admin-facing range for how many dilemmas each new participant gets. */
+export type DilemmaRange = { min: number; max: number };
+
+/** Problem with a dilemma-count range given how many dilemmas are active, or null if it is usable. */
+export function rangeProblem(r: DilemmaRange, activeCount: number): string | null {
+  if (!Number.isInteger(r.min) || !Number.isInteger(r.max) || r.min < 1 || r.max > MAX_DILEMMAS) {
+    return `Dilemma counts must be whole numbers from 1 to ${MAX_DILEMMAS}.`;
+  }
+  if (r.min > r.max) return "The lowest dilemma count can't be above the highest.";
+  if (r.max > activeCount) return `The highest dilemma count (${r.max}) is more than the ${activeCount} active dilemma(s).`;
+  return null;
+}
+
+/** Draws a participant's dilemma count uniformly from [min, max]. */
+export function drawDilemmaCount(r: DilemmaRange, rng: (n: number) => number): number {
+  return r.min + rng(r.max - r.min + 1);
+}
+
+export function describeRange(r: DilemmaRange): string {
+  return r.min === r.max ? `${r.min} dilemma(s) per participant` : `${r.min} to ${r.max} dilemmas per participant (random)`;
+}

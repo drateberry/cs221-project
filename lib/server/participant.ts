@@ -10,11 +10,13 @@ import { nextMode, type RotationState } from "@/lib/rotation";
 import { openingMessage } from "@/lib/opening";
 import {
   MODES,
+  drawDilemmaCount,
   nextStep,
   other,
   parseStep,
   stepToString,
   type CheckAnswer,
+  type DilemmaRange,
   type Mode,
   type Option,
   type SideOrder,
@@ -29,6 +31,8 @@ export type Participant = {
   code: string;
   mode: Mode;
   dilemmaOrder: string[];
+  /** Range the dilemma count was drawn from; null for participants from before ranges existed. */
+  countRange: DilemmaRange | null;
   isTest: boolean;
   step: Step;
   createdAt: string;
@@ -76,6 +80,8 @@ type ParticipantRow = {
   code: string;
   mode: Mode;
   dilemma_order: string;
+  count_min: number | null;
+  count_max: number | null;
   is_test: number;
   current_step: string;
   created_at: string;
@@ -90,6 +96,7 @@ function toParticipant(r: ParticipantRow): Participant {
     code: r.code,
     mode: r.mode,
     dilemmaOrder: JSON.parse(r.dilemma_order),
+    countRange: r.count_min != null && r.count_max != null ? { min: r.count_min, max: r.count_max } : null,
     isTest: r.is_test === 1,
     step: parseStep(r.current_step),
     createdAt: r.created_at,
@@ -141,7 +148,8 @@ export async function createParticipant(opts: { testMode?: Mode } = {}): Promise
   const d = await db();
 
   for (let attempt = 0; attempt < 8; attempt++) {
-    const order = pickDilemmas(settings.activeDilemmaIds, settings.dilemmasPerParticipant);
+    const range = settings.dilemmaRange;
+    const order = pickDilemmas(settings.activeDilemmaIds, drawDilemmaCount(range, randomInt));
     const code = newParticipantCode();
     const stmts: D1PreparedStatement[] = [];
     let mode: Mode;
@@ -178,10 +186,10 @@ export async function createParticipant(opts: { testMode?: Mode } = {}): Promise
     stmts.push(
       d
         .prepare(
-          `INSERT INTO participants (code, mode, dilemma_order, is_test, current_step)
-           SELECT ?, ?, ?, ?, 'consent' WHERE ${guard}`,
+          `INSERT INTO participants (code, mode, dilemma_order, is_test, current_step, count_min, count_max)
+           SELECT ?, ?, ?, ?, 'consent', ?, ? WHERE ${guard}`,
         )
-        .bind(code, mode, JSON.stringify(order), opts.testMode ? 1 : 0),
+        .bind(code, mode, JSON.stringify(order), opts.testMode ? 1 : 0, range.min, range.max),
     );
     order.forEach((dilemmaId, index) => {
       const sideOrder: SideOrder = randomInt(2) === 0 ? "AB" : "BA";

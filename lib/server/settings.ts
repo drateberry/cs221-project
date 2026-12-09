@@ -1,8 +1,9 @@
 import "server-only";
 import { db } from "@/lib/env";
+import type { DilemmaRange } from "@/lib/study";
 
 export type Settings = {
-  dilemmasPerParticipant: number;
+  dilemmaRange: DilemmaRange;
   activeDilemmaIds: string[];
   turnLimit: number;
   isOpen: boolean;
@@ -10,7 +11,8 @@ export type Settings = {
 };
 
 type Row = {
-  dilemmas_per_participant: number;
+  dilemmas_min: number;
+  dilemmas_max: number;
   active_dilemma_ids: string;
   turn_limit: number;
   is_open: number;
@@ -27,7 +29,7 @@ export async function getSettings(): Promise<Settings> {
     /* treat as none */
   }
   return {
-    dilemmasPerParticipant: r.dilemmas_per_participant,
+    dilemmaRange: { min: r.dilemmas_min, max: r.dilemmas_max },
     activeDilemmaIds: Array.isArray(ids) ? ids.filter((x): x is string => typeof x === "string") : [],
     turnLimit: r.turn_limit,
     isOpen: r.is_open === 1,

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { checkCorrect, isCheckAnswer, nextStep, parseStep, stepToString, type Step } from "./study";
+import { MAX_DILEMMAS, checkCorrect, drawDilemmaCount, isCheckAnswer, nextStep, parseStep, rangeProblem, stepToString, type Step } from "./study";
+import { randomInt } from "./random";
 import { countWords } from "./words";
 import { newParticipantCode, normalizeCode } from "./codes";
 
@@ -68,5 +69,29 @@ describe("manipulation check", () => {
       expect(checkCorrect(mode, null, "A")).toBe(false);
       expect(checkCorrect(mode, null, "unsure")).toBe(false);
     }
+  });
+});
+
+describe("dilemma count range", () => {
+  it("draws every count in [min, max] and nothing outside", () => {
+    const r = { min: 1, max: 4 };
+    const seen = new Set<number>();
+    for (let k = 0; k < 4; k++) seen.add(drawDilemmaCount(r, () => k));
+    expect([...seen].sort()).toEqual([1, 2, 3, 4]);
+    expect(drawDilemmaCount({ min: 2, max: 2 }, (n) => n - 1)).toBe(2);
+  });
+  it("is roughly uniform with the real RNG", () => {
+    const counts = [0, 0, 0, 0];
+    for (let i = 0; i < 4000; i++) counts[drawDilemmaCount({ min: 1, max: 4 }, randomInt) - 1]++;
+    for (const c of counts) expect(c).toBeGreaterThan(800);
+  });
+  it("validates ranges against the active dilemmas", () => {
+    expect(rangeProblem({ min: 1, max: 4 }, 4)).toBeNull();
+    expect(rangeProblem({ min: 3, max: 3 }, 4)).toBeNull();
+    expect(rangeProblem({ min: 3, max: 2 }, 4)).toMatch(/above/);
+    expect(rangeProblem({ min: 1, max: 5 }, 4)).toMatch(/more than the 4/);
+    expect(rangeProblem({ min: 0, max: 2 }, 4)).toMatch(/whole numbers/);
+    expect(rangeProblem({ min: NaN, max: 2 }, 4)).toMatch(/whole numbers/);
+    expect(rangeProblem({ min: 1, max: MAX_DILEMMAS + 1 }, 99)).toMatch(/whole numbers/);
   });
 });

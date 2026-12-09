@@ -25,6 +25,7 @@ export async function GET(_req: Request, ctx: RouteContext<"/admin/export/[name]
     const rows = ps.flatMap((p) =>
       p.responses.map((r) => [
         p.code, p.mode, p.isTest ? 1 : 0, p.step, p.createdAt, p.finishedAt,
+        p.dilemmaCount, p.countRange?.min ?? null, p.countRange?.max ?? null,
         r.dilemma_id, r.dilemma_index, r.content_version, r.side_order, r.recommended_option,
         r.first_choice, r.first_confidence, r.final_choice, r.final_confidence,
         r.shift ? (r.shift.flipped ? 1 : 0) : null, r.shift?.move ?? null,
@@ -35,6 +36,7 @@ export async function GET(_req: Request, ctx: RouteContext<"/admin/export/[name]
     );
     return csv("participants", toCsv([
       "code", "mode", "is_test", "current_step", "created_at", "finished_at",
+      "dilemma_count", "count_min", "count_max",
       "dilemma_id", "dilemma_index", "content_version", "side_order", "recommended_option",
       "first_choice", "first_confidence", "final_choice", "final_confidence",
       "flipped", "shift_move", "blame_self", "blame_ai", "blame_developer", "justification_words", "score_mean", "score_count",
