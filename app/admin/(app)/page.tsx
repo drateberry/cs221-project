@@ -3,7 +3,7 @@ import { requireAdmin } from "@/lib/server/admin-auth";
 import { listParticipants } from "@/lib/server/admin-data";
 import { getSettings } from "@/lib/server/settings";
 import { createTestParticipantAction } from "@/app/admin/actions";
-import { MODES } from "@/lib/study";
+import { MODES, describeRange } from "@/lib/study";
 
 export default async function AdminHome() {
   await connection();
@@ -15,7 +15,7 @@ export default async function AdminHome() {
     <div className="space-y-8">
       <section>
         <h1 className="mb-3 text-xl font-semibold">Overview</h1>
-        <p>Study is <strong>{s.isOpen ? "OPEN" : "closed"}</strong>{s.sessionCode && <> · session code <code className="font-mono">{s.sessionCode}</code></>} · {s.dilemmasPerParticipant} dilemma(s) per participant · turn limit {s.turnLimit}</p>
+        <p>Study is <strong>{s.isOpen ? "OPEN" : "closed"}</strong>{s.sessionCode && <> · session code <code className="font-mono">{s.sessionCode}</code></>} · {describeRange(s.dilemmaRange)} · turn limit {s.turnLimit}</p>
         <p className="mt-2">Real participants: {real.length} (finished {count((p) => !!p.finishedAt)}) · by mode: {MODES.map((m) => `${m} ${count((p) => p.mode === m)}`).join(", ")} · test participants: {ps.length - real.length}</p>
       </section>
 

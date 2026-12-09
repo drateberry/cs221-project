@@ -5,7 +5,7 @@ import { dilemmas, rubric } from "@/lib/generated/content";
 import { computeShift, type Shift } from "@/lib/shift";
 import { countWords } from "@/lib/words";
 import { createParticipant, type MessageRow, type ResponseRow } from "./participant";
-import type { Mode } from "@/lib/study";
+import type { DilemmaRange, Mode } from "@/lib/study";
 
 export type ParticipantSummary = {
   id: number;
@@ -15,6 +15,10 @@ export type ParticipantSummary = {
   step: string;
   createdAt: string;
   finishedAt: string | null;
+  /** How many dilemmas this participant was assigned. */
+  dilemmaCount: number;
+  /** Range the count was drawn from; null for participants from before ranges existed. */
+  countRange: DilemmaRange | null;
   responses: ResponseMeasures[];
 };
 
@@ -26,7 +30,18 @@ export type ResponseMeasures = ResponseRow & {
   scoreCount: number;
 };
 
-type PRow = { id: number; code: string; mode: Mode; is_test: number; current_step: string; created_at: string; finished_at: string | null };
+type PRow = {
+  id: number;
+  code: string;
+  mode: Mode;
+  dilemma_order: string;
+  is_test: number;
+  current_step: string;
+  created_at: string;
+  finished_at: string | null;
+  count_min: number | null;
+  count_max: number | null;
+};
 
 function measures(mode: Mode, r: ResponseRow, scores: number[]): ResponseMeasures {
   let shift: Shift | null = null;
@@ -70,6 +85,8 @@ export async function listParticipants(): Promise<ParticipantSummary[]> {
     step: p.current_step,
     createdAt: p.created_at,
     finishedAt: p.finished_at,
+    dilemmaCount: (JSON.parse(p.dilemma_order) as unknown[]).length,
+    countRange: p.count_min != null && p.count_max != null ? { min: p.count_min, max: p.count_max } : null,
     responses: (byP.get(p.id) ?? []).map((r) => measures(p.mode, r, scores.get(r.id) ?? [])),
   }));
 }
@@ -94,7 +111,7 @@ export async function createTestParticipant(mode: Mode) {
 }
 
 export async function saveSettings(s: {
-  dilemmasPerParticipant: number;
+  dilemmaRange: DilemmaRange;
   activeDilemmaIds: string[];
   turnLimit: number;
   isOpen: boolean;
@@ -102,10 +119,10 @@ export async function saveSettings(s: {
 }) {
   await (await db())
     .prepare(
-      `UPDATE settings SET dilemmas_per_participant = ?, active_dilemma_ids = ?, turn_limit = ?, is_open = ?, session_code = ?,
+      `UPDATE settings SET dilemmas_min = ?, dilemmas_max = ?, active_dilemma_ids = ?, turn_limit = ?, is_open = ?, session_code = ?,
          updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = 1`,
     )
-    .bind(s.dilemmasPerParticipant, JSON.stringify(s.activeDilemmaIds), s.turnLimit, s.isOpen ? 1 : 0, s.sessionCode)
+    .bind(s.dilemmaRange.min, s.dilemmaRange.max, JSON.stringify(s.activeDilemmaIds), s.turnLimit, s.isOpen ? 1 : 0, s.sessionCode)
     .run();
 }
 

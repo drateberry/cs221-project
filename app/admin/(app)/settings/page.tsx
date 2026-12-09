@@ -5,11 +5,13 @@ import { dilemmas } from "@/lib/generated/content";
 import { ActionForm } from "@/components/ActionForm";
 import { resetStudyAction, saveSettingsAction } from "@/app/admin/actions";
 import { RESET_PHRASE } from "@/lib/config";
+import { MAX_DILEMMAS } from "@/lib/study";
 
 export default async function SettingsPage() {
   await connection();
   await requireAdmin();
   const s = await getSettings();
+  const counts = Array.from({ length: Math.min(MAX_DILEMMAS, Object.keys(dilemmas).length) }, (_, i) => i + 1);
   return (
     <div className="max-w-2xl">
       <h1 className="mb-6 text-xl font-semibold">Settings</h1>
@@ -22,11 +24,18 @@ export default async function SettingsPage() {
         <label className="block"><span className="font-medium">Session code</span>
           <input name="sessionCode" className="input mt-1 font-mono" defaultValue={s.sessionCode} placeholder="e.g. CS221-NOV" />
         </label>
-        <label className="block"><span className="font-medium">Dilemmas per participant</span>
-          <select name="dilemmasPerParticipant" className="input mt-1" defaultValue={s.dilemmasPerParticipant}>
-            {[1, 2, 3].map((n) => <option key={n} value={n}>{n}</option>)}
-          </select>
-        </label>
+        <fieldset>
+          <legend className="font-medium">Dilemmas per participant</legend>
+          <div className="mt-1 flex items-center gap-2">
+            <label>From <select name="dilemmasMin" className="input ml-1 inline-block w-auto" defaultValue={s.dilemmaRange.min}>
+              {counts.map((n) => <option key={n} value={n}>{n}</option>)}
+            </select></label>
+            <label>to <select name="dilemmasMax" className="input ml-1 inline-block w-auto" defaultValue={s.dilemmaRange.max}>
+              {counts.map((n) => <option key={n} value={n}>{n}</option>)}
+            </select></label>
+          </div>
+          <p className="mt-1 text-sm text-gray-600">Each new participant gets a count drawn at random from this range (every count equally likely). Set both to the same number for a fixed count. The highest count can&apos;t be more than the number of active dilemmas.</p>
+        </fieldset>
         <label className="block"><span className="font-medium">Chat turn limit (participant messages per dilemma)</span>
           <input name="turnLimit" type="number" min={1} max={30} className="input mt-1" defaultValue={s.turnLimit} />
         </label>

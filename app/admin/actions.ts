@@ -7,7 +7,7 @@ import { createTestParticipant, resetStudyData, saveScore, saveSettings, setTest
 import { getSettings } from "@/lib/server/settings";
 import { setParticipantCookie } from "@/lib/server/session";
 import { dilemmas, rubric } from "@/lib/generated/content";
-import { MODES, type Mode } from "@/lib/study";
+import { MAX_DILEMMAS, MODES, rangeProblem, type Mode } from "@/lib/study";
 import { normalizeCode } from "@/lib/codes";
 import type { FormState } from "@/app/actions";
 import { RESET_PHRASE } from "@/lib/config";
@@ -25,17 +25,17 @@ export async function logoutAction() {
 
 export async function saveSettingsAction(_: FormState, form: FormData): Promise<FormState> {
   await requireAdmin();
-  const per = Number(form.get("dilemmasPerParticipant"));
+  const range = { min: Number(form.get("dilemmasMin")), max: Number(form.get("dilemmasMax")) };
   const turnLimit = Number(form.get("turnLimit"));
   const active = form.getAll("active").map(String).filter((id) => id in dilemmas);
   const isOpen = form.get("isOpen") === "yes";
   const sessionCode = String(form.get("sessionCode") ?? "").trim();
-  if (!Number.isInteger(per) || per < 1 || per > 3) return { error: "Dilemmas per participant must be 1, 2 or 3." };
   if (!Number.isInteger(turnLimit) || turnLimit < 1 || turnLimit > 30) return { error: "Turn limit must be between 1 and 30." };
   if (sessionCode && !/^[A-Za-z0-9-]{4,32}$/.test(sessionCode)) return { error: "Session code: 4-32 letters, digits or dashes." };
   if (isOpen && !sessionCode) return { error: "Set a session code before opening the study." };
-  if (isOpen && active.length < per) return { error: `Activate at least ${per} dilemma(s) before opening the study.` };
-  await saveSettings({ dilemmasPerParticipant: per, activeDilemmaIds: active, turnLimit, isOpen, sessionCode });
+  const problem = rangeProblem(range, isOpen ? active.length : MAX_DILEMMAS);
+  if (problem) return { error: isOpen ? `${problem} Activate more dilemmas or lower the count.` : problem };
+  await saveSettings({ dilemmaRange: range, activeDilemmaIds: active, turnLimit, isOpen, sessionCode });
   refresh();
   return { message: "Settings saved." };
 }
