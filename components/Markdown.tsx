@@ -45,3 +45,8 @@ export function Markdown({ text, className = "" }: { text: string; className?: s
 export function selectCopy(md: string, includeVerdictOnly: boolean): string {
   return md.replace(/<!-- verdict-only -->([\s\S]*?)<!-- \/verdict-only -->/g, (_, inner: string) => (includeVerdictOnly ? inner : ""));
 }
+
+/** Fills {name} placeholders in study copy, e.g. {advisor}. Unknown names are left as written. */
+export function fillCopy(md: string, values: Record<string, string | number>): string {
+  return md.replace(/\{(\w+)\}/g, (whole, key: string) => (key in values ? String(values[key]) : whole));
+}
